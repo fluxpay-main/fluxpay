@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "fluxpay",
   "version": "1.0.0",
   "main": "src/server.js",
@@ -47,7 +47,7 @@
     "express": "^5.2.1"
   },
   "devDependencies": {
-    "eslint": "^10.4.0",
+    "eslint": "^10.5.0",
     "eslint-config-prettier": "^9.0.0",
     "eslint-plugin-prettier": "^5.1.0",
     "globals": "^17.6.0",
