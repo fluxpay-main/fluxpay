@@ -1,0 +1,3130 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FluxPay â€” AI Agent Marketplace</title>
+    <meta
+      name="description"
+      content="Claude-powered AI agents that autonomously discover, pay for, and sell services â€” every transaction settled on Stellar via x402."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --bg-body: #06070b;
+        --bg-sidebar: #0c0d14;
+        --bg-main: #0f1018;
+        --bg-card: #14151f;
+        --bg-card-alt: #191a26;
+        --bg-input: #1a1b28;
+        --bg-hover: #1e1f2e;
+        --border: rgba(255, 255, 255, 0.05);
+        --border-active: rgba(99, 102, 241, 0.4);
+        --text-primary: #eeeef4;
+        --text-secondary: #8b8da0;
+        --text-muted: #505268;
+        --accent: #6366f1;
+        --accent-light: #818cf8;
+        --accent-glow: rgba(99, 102, 241, 0.2);
+        --purple: #a855f7;
+        --cyan: #22d3ee;
+        --green: #34d399;
+        --amber: #fbbf24;
+        --red: #f87171;
+        --pink: #f472b6;
+        --gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
+        --gradient-subtle: linear-gradient(
+          135deg,
+          rgba(99, 102, 241, 0.08),
+          rgba(168, 85, 247, 0.04)
+        );
+        --shadow-glow: 0 0 24px rgba(99, 102, 241, 0.12);
+        --radius: 12px;
+        --radius-sm: 8px;
+        --radius-xs: 6px;
+        --sidebar-w: 250px;
+        --tr: 0.2s ease;
+      }
+
+      body {
+        font-family:
+          'Inter',
+          -apple-system,
+          sans-serif;
+        background: var(--bg-body);
+        color: var(--text-primary);
+        min-height: 100vh;
+        display: flex;
+        overflow: hidden;
+      }
+
+      /* â•â•â• SIDEBAR â•â•â• */
+      .sidebar {
+        width: var(--sidebar-w);
+        height: 100vh;
+        background: var(--bg-sidebar);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+        z-index: 20;
+      }
+
+      .sb-header {
+        padding: 22px 18px 18px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .sb-logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .sb-logo-icon {
+        width: 34px;
+        height: 34px;
+        background: var(--gradient);
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 17px;
+        box-shadow: 0 0 18px rgba(99, 102, 241, 0.3);
+      }
+
+      .sb-logo-text h1 {
+        font-size: 17px;
+        font-weight: 800;
+        background: var(--gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        letter-spacing: -0.3px;
+      }
+
+      .sb-logo-text span {
+        font-size: 9px;
+        color: var(--text-muted);
+        font-weight: 500;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+      }
+
+      .sb-nav {
+        flex: 1;
+        padding: 14px 10px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .sb-nav::-webkit-scrollbar {
+        width: 3px;
+      }
+      .sb-nav::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 2px;
+      }
+
+      .sb-label {
+        font-size: 9px;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        padding: 14px 10px 5px;
+      }
+
+      .sb-item {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 9px 10px;
+        border-radius: var(--radius-xs);
+        color: var(--text-secondary);
+        font-size: 12.5px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: var(--tr);
+        border: 1px solid transparent;
+        user-select: none;
+      }
+
+      .sb-item:hover {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+      }
+
+      .sb-item.active {
+        background: var(--accent-glow);
+        color: var(--accent-light);
+        border-color: rgba(99, 102, 241, 0.12);
+      }
+
+      .sb-item .i {
+        font-size: 15px;
+        width: 18px;
+        text-align: center;
+      }
+
+      .sb-item .cnt {
+        margin-left: auto;
+        font-size: 9px;
+        font-weight: 700;
+        padding: 2px 6px;
+        border-radius: 10px;
+        background: rgba(99, 102, 241, 0.12);
+        color: var(--accent-light);
+      }
+
+      /* Sidebar agent list */
+      .sb-agents {
+        padding: 0 10px 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .sb-agent {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 7px 10px;
+        border-radius: var(--radius-xs);
+        transition: var(--tr);
+        cursor: default;
+      }
+
+      .sb-agent:hover {
+        background: var(--bg-hover);
+      }
+
+      .dot-on {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--green);
+        box-shadow: 0 0 6px var(--green);
+        flex-shrink: 0;
+      }
+
+      .dot-on.pulse {
+        animation: dp 1.5s ease infinite;
+      }
+
+      @keyframes dp {
+        0%,
+        100% {
+          box-shadow: 0 0 6px var(--green);
+        }
+        50% {
+          box-shadow: 0 0 14px var(--green);
+        }
+      }
+
+      .sb-agent-info {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .sb-agent-name {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--text-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .sb-agent-price {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 9.5px;
+        color: var(--green);
+        font-weight: 500;
+      }
+
+      /* Sidebar footer */
+      .sb-footer {
+        padding: 12px 10px;
+        border-top: 1px solid var(--border);
+      }
+
+      .sb-wallet-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 5px 10px;
+      }
+
+      .sb-wl {
+        font-size: 10px;
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+
+      .sb-wv {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10px;
+        color: var(--cyan);
+        font-weight: 500;
+      }
+
+      .sb-status {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 10px;
+        margin-top: 6px;
+      }
+
+      .sb-status-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--green);
+        box-shadow: 0 0 6px var(--green);
+      }
+
+      .sb-status-text {
+        font-size: 10px;
+        color: var(--text-secondary);
+        font-weight: 500;
+      }
+
+      /* â•â•â• MAIN â•â•â• */
+      .main {
+        flex: 1;
+        height: 100vh;
+        overflow-y: auto;
+        overflow-x: hidden;
+        background: var(--bg-main);
+      }
+
+      .main::-webkit-scrollbar {
+        width: 5px;
+      }
+      .main::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 3px;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 15;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 24px;
+        background: rgba(15, 16, 24, 0.88);
+        backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .topbar-title {
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: -0.2px;
+      }
+
+      .topbar-pills {
+        display: flex;
+        gap: 6px;
+      }
+
+      .pill {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 9px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 500;
+        background: rgba(52, 211, 153, 0.07);
+        color: var(--green);
+        border: 1px solid rgba(52, 211, 153, 0.1);
+      }
+
+      .pill .pd {
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+
+      .content {
+        padding: 20px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      /* Pages */
+      .page {
+        display: none;
+      }
+      .page.active {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      /* â•â•â• CARDS â•â•â• */
+      .card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+        transition: var(--tr);
+      }
+
+      .card:hover {
+        border-color: rgba(99, 102, 241, 0.1);
+      }
+
+      .card-h {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 18px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .card-h h2 {
+        font-size: 12.5px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        letter-spacing: -0.15px;
+      }
+
+      .tag {
+        font-size: 8.5px;
+        font-weight: 700;
+        padding: 2.5px 7px;
+        border-radius: 20px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        background: rgba(99, 102, 241, 0.1);
+        color: var(--accent-light);
+      }
+
+      .tag.green {
+        background: rgba(52, 211, 153, 0.1);
+        color: var(--green);
+      }
+      .tag.amber {
+        background: rgba(251, 191, 36, 0.1);
+        color: var(--amber);
+      }
+      .tag.purple {
+        background: rgba(168, 85, 247, 0.1);
+        color: var(--purple);
+      }
+
+      .card-b {
+        padding: 14px 18px;
+      }
+
+      /* â•â•â• TASK INPUT â•â•â• */
+      .task-row {
+        display: flex;
+        gap: 14px;
+        align-items: flex-end;
+      }
+
+      .task-input-w {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .lbl {
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-muted);
+      }
+
+      .task-input {
+        width: 100%;
+        padding: 11px 14px;
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        color: var(--text-primary);
+        font-family: 'Inter', sans-serif;
+        font-size: 13px;
+        transition: var(--tr);
+        outline: none;
+      }
+
+      .task-input:focus {
+        border-color: var(--border-active);
+        box-shadow: 0 0 0 3px var(--accent-glow);
+      }
+      .task-input::placeholder {
+        color: var(--text-muted);
+      }
+
+      .budget-w {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 130px;
+      }
+
+      .budget-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+      }
+
+      .budget-val {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 14px;
+        font-weight: 700;
+        background: var(--gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      input[type='range'] {
+        -webkit-appearance: none;
+        width: 100%;
+        height: 4px;
+        background: var(--bg-input);
+        border-radius: 2px;
+        outline: none;
+        cursor: pointer;
+      }
+
+      input[type='range']::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--gradient);
+        cursor: pointer;
+        box-shadow: 0 0 8px var(--accent-glow);
+      }
+
+      .btn {
+        padding: 11px 24px;
+        background: var(--gradient);
+        color: white;
+        border: none;
+        border-radius: var(--radius-sm);
+        font-family: 'Inter', sans-serif;
+        font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: var(--tr);
+        white-space: nowrap;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .btn::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+        transition: 0.5s;
+      }
+
+      .btn:hover::after {
+        left: 100%;
+      }
+      .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 5px 20px rgba(99, 102, 241, 0.3);
+      }
+      .btn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .spinner {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.5s linear infinite;
+        margin-right: 5px;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* â•â•â• GRID LAYOUTS â•â•â• */
+      .g2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+      .g3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+      .g4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+      }
+
+      /* â•â•â• WALLET CARDS â•â•â• */
+      .wc {
+        background: var(--bg-card-alt);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 14px;
+        text-align: center;
+      }
+
+      .wc-label {
+        font-size: 8.5px;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 7px;
+      }
+
+      .wc-bal {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--cyan);
+      }
+
+      .wc-addr {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 8.5px;
+        color: var(--text-muted);
+        margin-top: 5px;
+        word-break: break-all;
+      }
+
+      /* â•â•â• FEED â•â•â• */
+      .feed {
+        max-height: 370px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .feed::-webkit-scrollbar {
+        width: 3px;
+      }
+      .feed::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 2px;
+      }
+
+      .fi {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 9px 12px;
+        background: var(--bg-card-alt);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        animation: fadeUp 0.2s ease-out;
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(-4px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .fi-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: var(--radius-xs);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        flex-shrink: 0;
+      }
+
+      .fi-icon.pay {
+        background: rgba(52, 211, 153, 0.1);
+      }
+      .fi-icon.agt {
+        background: rgba(99, 102, 241, 0.1);
+      }
+      .fi-icon.pln {
+        background: rgba(251, 191, 36, 0.1);
+      }
+      .fi-icon.bgt {
+        background: rgba(248, 113, 113, 0.1);
+      }
+      .fi-icon.ok {
+        background: rgba(34, 211, 238, 0.1);
+      }
+      .fi-icon.x4 {
+        background: rgba(168, 85, 247, 0.1);
+      }
+
+      .fi-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .fi-l {
+        font-size: 11.5px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .fi-s {
+        font-size: 10px;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .fi-link {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 9px;
+        color: var(--accent-light);
+        text-decoration: none;
+        padding: 3px 7px;
+        border-radius: 4px;
+        background: rgba(99, 102, 241, 0.07);
+        transition: var(--tr);
+        white-space: nowrap;
+      }
+
+      .fi-link:hover {
+        background: rgba(99, 102, 241, 0.18);
+        color: white;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 36px 16px;
+        color: var(--text-muted);
+      }
+
+      .empty-state .es-icon {
+        font-size: 26px;
+        margin-bottom: 8px;
+        opacity: 0.35;
+      }
+      .empty-state p {
+        font-size: 11.5px;
+        line-height: 1.6;
+      }
+
+      /* â•â•â• RESULT â•â•â• */
+      .result-panel {
+        display: none;
+      }
+      .result-panel.visible {
+        display: block;
+        animation: fadeUp 0.25s ease-out;
+      }
+      .result-panel.running {
+        border-color: rgba(251, 191, 36, 0.2);
+        box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.08) inset;
+      }
+
+      .result-status {
+        font-size: 11px;
+        color: var(--text-secondary);
+        margin-bottom: 10px;
+        line-height: 1.5;
+      }
+
+      .result-progress {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+
+      .progress-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 10.5px;
+        color: var(--text-muted);
+        font-family: 'JetBrains Mono', monospace;
+      }
+
+      .progress-track {
+        width: 100%;
+        height: 6px;
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, var(--accent), var(--cyan));
+        transition: width 0.35s ease;
+        border-radius: 999px;
+      }
+
+      .result-live {
+        background: var(--bg-card-alt);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 10px 12px;
+        margin-bottom: 10px;
+        max-height: 120px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .result-live:empty {
+        display: none;
+      }
+      .result-live::-webkit-scrollbar {
+        width: 3px;
+      }
+      .result-live::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 2px;
+      }
+
+      .live-line {
+        font-size: 11px;
+        color: var(--text-secondary);
+        line-height: 1.45;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .result-out {
+        background: var(--bg-card-alt);
+        border-radius: var(--radius-sm);
+        padding: 14px 16px;
+        font-size: 12.5px;
+        line-height: 1.7;
+        color: var(--text-secondary);
+        white-space: pre-wrap;
+        min-height: 160px;
+        max-height: 340px;
+        overflow-y: auto;
+      }
+
+      .result-out::-webkit-scrollbar {
+        width: 3px;
+      }
+      .result-out::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 2px;
+      }
+
+      .chips {
+        display: flex;
+        gap: 7px;
+        margin-top: 10px;
+        flex-wrap: wrap;
+      }
+
+      .chip {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 5px 10px;
+        background: var(--bg-card-alt);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        font-size: 10.5px;
+        font-weight: 600;
+      }
+
+      .chip .v {
+        font-family: 'JetBrains Mono', monospace;
+        color: var(--cyan);
+      }
+
+      /* â•â•â• AGENT REGISTRY PAGE â•â•â• */
+      .agent-cards {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+
+      .ac {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px;
+        position: relative;
+        transition: var(--tr);
+        overflow: hidden;
+      }
+
+      .ac::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--gradient);
+        opacity: 0;
+        transition: var(--tr);
+      }
+
+      .ac:hover {
+        border-color: rgba(99, 102, 241, 0.2);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+      }
+      .ac:hover::before {
+        opacity: 1;
+      }
+
+      .ac-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+      .ac-name {
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .ac-status {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--green);
+      }
+
+      .ac-desc {
+        font-size: 12px;
+        color: var(--text-secondary);
+        line-height: 1.6;
+        margin-bottom: 14px;
+      }
+
+      .ac-meta {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .ac-tag {
+        font-size: 10px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 20px;
+        background: var(--bg-card-alt);
+        border: 1px solid var(--border);
+      }
+
+      .ac-tag.price {
+        color: var(--green);
+        border-color: rgba(52, 211, 153, 0.15);
+        background: rgba(52, 211, 153, 0.06);
+      }
+      .ac-tag.model {
+        color: var(--purple);
+        border-color: rgba(168, 85, 247, 0.15);
+        background: rgba(168, 85, 247, 0.06);
+      }
+      .ac-tag.endpoint {
+        color: var(--cyan);
+        border-color: rgba(34, 211, 238, 0.15);
+        background: rgba(34, 211, 238, 0.06);
+      }
+
+      /* â•â•â• API STATUS PAGE â•â•â• */
+      .status-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+
+      .status-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px;
+        text-align: center;
+      }
+
+      .sc-icon {
+        font-size: 28px;
+        margin-bottom: 10px;
+      }
+      .sc-label {
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 6px;
+      }
+      .sc-value {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+      .sc-sub {
+        font-size: 10px;
+        color: var(--text-muted);
+        margin-top: 4px;
+      }
+
+      .endpoint-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .ep-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+        background: var(--bg-card-alt);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+      }
+
+      .ep-method {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10px;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 4px;
+      }
+
+      .ep-method.get {
+        background: rgba(52, 211, 153, 0.1);
+        color: var(--green);
+      }
+      .ep-method.post {
+        background: rgba(99, 102, 241, 0.1);
+        color: var(--accent-light);
+      }
+
+      .ep-path {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11.5px;
+        color: var(--text-primary);
+        font-weight: 500;
+        flex: 1;
+        margin-left: 10px;
+      }
+      .ep-price {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10px;
+        color: var(--amber);
+        font-weight: 600;
+      }
+      .ep-free {
+        font-size: 10px;
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+
+      /* â•â•â• TX PAGE â•â•â• */
+      .tx-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .tx-table th {
+        text-align: left;
+        padding: 10px 14px;
+        font-size: 9.5px;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .tx-table td {
+        padding: 10px 14px;
+        font-size: 12px;
+        border-bottom: 1px solid var(--border);
+        color: var(--text-secondary);
+      }
+
+      .tx-table tr:hover td {
+        background: rgba(99, 102, 241, 0.03);
+      }
+
+      .tx-hash {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        color: var(--accent-light);
+        text-decoration: none;
+      }
+
+      .tx-hash:hover {
+        color: white;
+        text-decoration: underline;
+      }
+
+      .tx-amount {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        color: var(--green);
+        font-weight: 600;
+      }
+
+      .tx-memo {
+        font-size: 10.5px;
+        color: var(--text-muted);
+        font-style: italic;
+      }
+
+      .tx-time {
+        font-size: 10.5px;
+        color: var(--text-muted);
+      }
+
+      /* â•â•â• RESPONSIVE â•â•â• */
+      @media (max-width: 1024px) {
+        .sidebar {
+          width: 210px;
+        }
+        .g2 {
+          grid-template-columns: 1fr;
+        }
+        .agent-cards {
+          grid-template-columns: 1fr;
+        }
+        .status-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @media (max-width: 768px) {
+        body {
+          flex-direction: column;
+        }
+        .sidebar {
+          width: 100%;
+          height: auto;
+        }
+        .sb-nav,
+        .sb-agents,
+        .sb-footer {
+          display: none;
+        }
+        .main {
+          height: auto;
+          overflow: visible;
+        }
+        .g3,
+        .g4 {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      /* â•â•â• SECURITY MODAL â•â•â• */
+      #security-modal {
+        animation: fadeIn 0.2s ease-out;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      #security-modal > div {
+        animation: slideUp 0.3s ease-out;
+      }
+
+      @keyframes slideUp {
+        from {
+          transform: translateY(20px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      /* ═══ AI SPLASH SCREEN ═══ */
+      #ai-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: #06070b;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        transition: opacity 0.8s ease, visibility 0.8s ease;
+      }
+      #ai-splash.fade-out {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      /* Star field */
+      .splash-stars {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+      .star {
+        position: absolute;
+        border-radius: 50%;
+        background: white;
+        animation: twinkle var(--d, 3s) ease-in-out infinite var(--delay, 0s);
+        opacity: 0;
+      }
+      @keyframes twinkle {
+        0%, 100% { opacity: 0; transform: scale(0.5); }
+        50% { opacity: var(--op, 0.8); transform: scale(1); }
+      }
+
+      /* Grid lines */
+      .splash-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(99,102,241,0.06) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(99,102,241,0.06) 1px, transparent 1px);
+        background-size: 60px 60px;
+        animation: gridPulse 4s ease-in-out infinite;
+      }
+      @keyframes gridPulse {
+        0%, 100% { opacity: 0.5; }
+        50% { opacity: 1; }
+      }
+
+      /* Outer glow ring */
+      .splash-ring {
+        position: absolute;
+        border-radius: 50%;
+        border: 1px solid rgba(99,102,241,0.25);
+        animation: ringExpand 3s ease-out infinite;
+      }
+      .splash-ring:nth-child(1) { width: 340px; height: 340px; animation-delay: 0s; }
+      .splash-ring:nth-child(2) { width: 460px; height: 460px; animation-delay: 0.6s; }
+      .splash-ring:nth-child(3) { width: 580px; height: 580px; animation-delay: 1.2s; }
+      @keyframes ringExpand {
+        0% { opacity: 0.8; transform: scale(0.85); }
+        100% { opacity: 0; transform: scale(1.15); }
+      }
+
+      /* Female AI figure — pure CSS SVG-style silhouette */
+      .ai-figure {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        animation: figureFloat 3s ease-in-out infinite;
+      }
+      @keyframes figureFloat {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-12px); }
+      }
+
+      .ai-avatar {
+        width: 160px;
+        height: 160px;
+        position: relative;
+        margin-bottom: 8px;
+      }
+
+      /* Head */
+      .ai-head {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #1a1b2e 0%, #0f1018 100%);
+        border: 2px solid rgba(99,102,241,0.6);
+        box-shadow: 0 0 30px rgba(99,102,241,0.4), inset 0 0 20px rgba(99,102,241,0.1);
+        overflow: hidden;
+      }
+      /* Face glow */
+      .ai-head::before {
+        content: '';
+        position: absolute;
+        top: 12px; left: 50%;
+        transform: translateX(-50%);
+        width: 46px; height: 46px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(129,140,248,0.15) 0%, transparent 70%);
+      }
+      /* Eyes */
+      .ai-eye {
+        position: absolute;
+        top: 26px;
+        width: 10px; height: 10px;
+        border-radius: 50%;
+        background: var(--accent-light, #818cf8);
+        box-shadow: 0 0 10px rgba(129,140,248,0.9), 0 0 20px rgba(99,102,241,0.5);
+        animation: eyeBlink 4s ease-in-out infinite;
+      }
+      .ai-eye.left  { left: 16px; }
+      .ai-eye.right { right: 16px; }
+      @keyframes eyeBlink {
+        0%, 90%, 100% { transform: scaleY(1); }
+        95% { transform: scaleY(0.1); }
+      }
+      /* Mouth / smile line */
+      .ai-mouth {
+        position: absolute;
+        bottom: 18px; left: 50%;
+        transform: translateX(-50%);
+        width: 22px; height: 4px;
+        border-bottom: 2px solid rgba(129,140,248,0.7);
+        border-radius: 0 0 10px 10px;
+      }
+      /* Hair strands */
+      .ai-hair {
+        position: absolute;
+        top: -4px; left: 50%;
+        transform: translateX(-50%);
+        width: 78px; height: 20px;
+        background: linear-gradient(135deg, #6366f1, #a855f7);
+        border-radius: 40px 40px 0 0;
+        opacity: 0.85;
+      }
+      .ai-hair::after {
+        content: '';
+        position: absolute;
+        right: -8px; top: 8px;
+        width: 14px; height: 40px;
+        background: linear-gradient(180deg, #8b5cf6, transparent);
+        border-radius: 0 6px 6px 0;
+      }
+
+      /* Neck */
+      .ai-neck {
+        position: absolute;
+        top: 68px; left: 50%;
+        transform: translateX(-50%);
+        width: 18px; height: 16px;
+        background: linear-gradient(180deg, #1a1b2e, #14151f);
+        border-left: 1px solid rgba(99,102,241,0.3);
+        border-right: 1px solid rgba(99,102,241,0.3);
+      }
+
+      /* Torso / body */
+      .ai-body {
+        position: absolute;
+        top: 82px; left: 50%;
+        transform: translateX(-50%);
+        width: 80px; height: 75px;
+        background: linear-gradient(180deg, #14151f 0%, #0f1018 100%);
+        border: 1px solid rgba(99,102,241,0.35);
+        border-radius: 12px 12px 20px 20px;
+        box-shadow: 0 0 20px rgba(99,102,241,0.15);
+        overflow: hidden;
+      }
+      /* Circuit lines on body */
+      .ai-body::before {
+        content: '';
+        position: absolute;
+        top: 15px; left: 10px; right: 10px; height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(99,102,241,0.6), transparent);
+        animation: circuitScan 2s ease-in-out infinite;
+      }
+      .ai-body::after {
+        content: '';
+        position: absolute;
+        top: 30px; left: 20px; right: 20px; height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(168,85,247,0.5), transparent);
+        animation: circuitScan 2s ease-in-out infinite 0.4s;
+      }
+      @keyframes circuitScan {
+        0% { opacity: 0; transform: scaleX(0); }
+        50% { opacity: 1; transform: scaleX(1); }
+        100% { opacity: 0; transform: scaleX(0); }
+      }
+
+      /* Chest core glow */
+      .ai-core {
+        position: absolute;
+        top: 44px; left: 50%;
+        transform: translateX(-50%);
+        width: 20px; height: 20px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(99,102,241,0.9), rgba(168,85,247,0.4));
+        box-shadow: 0 0 15px rgba(99,102,241,0.8), 0 0 30px rgba(99,102,241,0.4);
+        animation: corePulse 1.5s ease-in-out infinite;
+      }
+      @keyframes corePulse {
+        0%, 100% { box-shadow: 0 0 10px rgba(99,102,241,0.6), 0 0 20px rgba(99,102,241,0.3); transform: translateX(-50%) scale(1); }
+        50% { box-shadow: 0 0 20px rgba(99,102,241,1), 0 0 40px rgba(99,102,241,0.5); transform: translateX(-50%) scale(1.2); }
+      }
+
+      /* Arms */
+      .ai-arm {
+        position: absolute;
+        top: 88px;
+        width: 14px; height: 60px;
+        background: linear-gradient(180deg, #14151f, #0f1018);
+        border: 1px solid rgba(99,102,241,0.25);
+        border-radius: 6px;
+      }
+      .ai-arm.left  { left: 10px; transform: rotate(8deg); }
+      .ai-arm.right { right: 10px; transform: rotate(-8deg); }
+
+      /* Floating data particles */
+      .splash-particles {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .particle {
+        position: absolute;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        color: rgba(99,102,241,0.5);
+        animation: particleDrift var(--pd, 6s) linear infinite var(--pdelay, 0s);
+        white-space: nowrap;
+      }
+      @keyframes particleDrift {
+        0%   { transform: translateY(100vh) translateX(0); opacity: 0; }
+        10%  { opacity: 1; }
+        90%  { opacity: 0.6; }
+        100% { transform: translateY(-20vh) translateX(var(--dx, 20px)); opacity: 0; }
+      }
+
+      /* Scanning line */
+      .splash-scan {
+        position: absolute;
+        left: 0; right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, rgba(99,102,241,0.6), rgba(168,85,247,0.8), rgba(99,102,241,0.6), transparent);
+        animation: scanLine 3s ease-in-out infinite;
+        box-shadow: 0 0 12px rgba(99,102,241,0.5);
+      }
+      @keyframes scanLine {
+        0%   { top: 0%; opacity: 0; }
+        5%   { opacity: 1; }
+        95%  { opacity: 1; }
+        100% { top: 100%; opacity: 0; }
+      }
+
+      /* Text below figure */
+      .splash-name {
+        font-size: 28px;
+        font-weight: 900;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6, #a855f7);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        letter-spacing: -1px;
+        margin-top: 20px;
+        animation: splashTextIn 0.8s ease-out 0.5s both;
+      }
+      .splash-tagline {
+        font-size: 12px;
+        color: rgba(129,140,248,0.7);
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        margin-top: 6px;
+        animation: splashTextIn 0.8s ease-out 0.9s both;
+      }
+      @keyframes splashTextIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+
+      /* AI name label above head */
+      .ai-label {
+        position: absolute;
+        top: -32px; left: 50%;
+        transform: translateX(-50%);
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--accent-light, #818cf8);
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        white-space: nowrap;
+        animation: labelBlink 2s ease-in-out infinite;
+      }
+      @keyframes labelBlink {
+        0%, 100% { opacity: 0.6; }
+        50% { opacity: 1; }
+      }
+
+      /* Loading bar */
+      .splash-loader {
+        margin-top: 28px;
+        width: 200px;
+        height: 3px;
+        background: rgba(99,102,241,0.1);
+        border-radius: 2px;
+        overflow: hidden;
+        animation: splashTextIn 0.5s ease-out 1s both;
+      }
+      .splash-loader-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #6366f1, #a855f7);
+        border-radius: 2px;
+        animation: loaderFill 3.2s ease-out 0.8s forwards;
+        box-shadow: 0 0 8px rgba(99,102,241,0.6);
+      }
+      @keyframes loaderFill {
+        0%   { width: 0%; }
+        60%  { width: 70%; }
+        85%  { width: 88%; }
+        100% { width: 100%; }
+      }
+
+      .splash-status {
+        margin-top: 10px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10px;
+        color: rgba(99,102,241,0.6);
+        letter-spacing: 1px;
+        animation: statusCycle 3s ease-in-out 1s both;
+      }
+      @keyframes statusCycle {
+        0%   { opacity: 0; }
+        10%  { opacity: 1; }
+        100% { opacity: 0.7; }
+      }
+
+
+      .preset-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 5px 11px;
+        background: var(--bg-card-alt);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: var(--tr);
+        font-family: 'Inter', sans-serif;
+      }
+      .preset-chip:hover {
+        background: var(--accent-glow);
+        color: var(--accent-light);
+        border-color: rgba(99,102,241,0.2);
+        transform: translateY(-1px);
+      }
+      .btn-sm {
+        padding: 5px 12px;
+        background: var(--bg-input);
+        color: var(--text-secondary);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xs);
+        font-family: 'Inter', sans-serif;
+        font-size: 10.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--tr);
+      }
+      .btn-sm:hover {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+        border-color: rgba(99,102,241,0.2);
+      }
+      /* Main app shell — flex row so sidebar + main sit side by side */
+      #app-shell {
+        display: flex;
+        flex: 1;
+        width: 100%;
+        height: 100vh;
+        overflow: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ═══ AI SPLASH SCREEN ═══ -->
+    <div id="ai-splash">
+      <div class="splash-grid"></div>
+      <div class="splash-stars" id="splash-stars"></div>
+      <div class="splash-particles" id="splash-particles"></div>
+      <div class="splash-scan"></div>
+      <div style="position:absolute;display:flex;align-items:center;justify-content:center;inset:0;">
+        <div class="splash-ring"></div>
+        <div class="splash-ring"></div>
+        <div class="splash-ring"></div>
+      </div>
+      <div class="ai-figure">
+        <div class="ai-label">FluxPay &mdash; AI</div>
+        <div class="ai-avatar">
+          <div class="ai-hair"></div>
+          <div class="ai-head">
+            <div class="ai-eye left"></div>
+            <div class="ai-eye right"></div>
+            <div class="ai-mouth"></div>
+          </div>
+          <div class="ai-neck"></div>
+          <div class="ai-body"><div class="ai-core"></div></div>
+          <div class="ai-arm left"></div>
+          <div class="ai-arm right"></div>
+        </div>
+        <div class="splash-name">FluxPay</div>
+        <div class="splash-tagline">AI &middot; Payments &middot; Autonomous</div>
+        <div class="splash-loader"><div class="splash-loader-fill"></div></div>
+        <div class="splash-status" id="splash-status">Initializing AI agents...</div>
+      </div>
+    </div>
+
+    <!-- ═══ MAIN APP ═══ -->
+    <div id="app-shell">
+    <!-- â•â•â• SIDEBAR â•â•â• -->
+    <aside class="sidebar">
+      <div class="sb-header">
+        <div class="sb-logo">
+          <div class="sb-logo-icon">ðŸ§ </div>
+          <div class="sb-logo-text">
+            <h1>FluxPay</h1>
+            <span>x402 Micropayments</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sb-nav">
+        <div class="sb-label">Platform</div>
+        <div class="sb-item active" onclick="showPage('orchestrator')" data-page="orchestrator">
+          <span class="i">ðŸŽ¯</span> Orchestrator
+        </div>
+        <div class="sb-item" onclick="showPage('agents')" data-page="agents">
+          <span class="i">ðŸ¤–</span> Agent Registry
+          <span class="cnt" id="nav-cnt">4</span>
+        </div>
+        <div class="sb-item" onclick="showPage('status')" data-page="status">
+          <span class="i">ðŸ“Š</span> API Status
+        </div>
+        <div class="sb-item" onclick="showPage('transactions')" data-page="transactions">
+          <span class="i">ðŸ”—</span> Transactions
+          <span class="cnt" id="tx-cnt">â€”</span>
+        </div>
+
+        <div class="sb-item" onclick="showPage('history')" data-page="history"><span class="i">&#x1F551;</span> Run History<span class="cnt" id="history-cnt">&#8212;</span></div>
+
+        <div class="sb-label">Agents</div>
+      </nav>
+
+      <div class="sb-agents" id="sb-agents"></div>
+
+      <div class="sb-footer">
+        <div class="sb-label" style="padding: 0 10px 6px">Wallets</div>
+        <div class="sb-wallet-row">
+          <span class="sb-wl">Server</span><span class="sb-wv" id="mbal-server">â€”</span>
+        </div>
+        <div class="sb-wallet-row">
+          <span class="sb-wl">Orchestrator</span><span class="sb-wv" id="mbal-orch">â€”</span>
+        </div>
+        <div class="sb-wallet-row">
+          <span class="sb-wl">Buyer</span><span class="sb-wv" id="mbal-buyer">â€”</span>
+        </div>
+        <div class="sb-status">
+          <span class="sb-status-dot"></span>
+          <span class="sb-status-text">Stellar Testnet Â· Online</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- â•â•â• MAIN CONTENT â•â•â• -->
+    <div class="main">
+      <div class="topbar">
+        <div class="topbar-title" id="topbar-title">Task Orchestrator</div>
+        <div class="topbar-pills">
+          <div class="pill"><span class="pd"></span> Stellar Testnet</div>
+          <div class="pill"><span class="pd"></span> Claude AI</div>
+          <div class="pill"><span class="pd"></span> x402 Active</div>
+        </div>
+      </div>
+
+      <div class="content">
+        <!-- â•â•â• PAGE: ORCHESTRATOR â•â•â• -->
+        <div class="page active" id="page-orchestrator">
+          <div class="card">
+            <div class="card-h">
+              <h2>ðŸŽ¯ Submit Task</h2>
+              <span class="tag">Claude-Powered</span>
+            </div>
+            <div class="card-b">
+              <div class="task-row">
+                <div class="task-input-w">
+                  <label class="lbl" for="task-input">What should the agents work on?</label>
+                  <input
+                    type="text"
+                    id="task-input"
+                    class="task-input"
+                    placeholder="e.g. Research AI payments on Stellar and provide strategic analysis..."
+                  />
+                </div>
+                <div class="budget-w">
+                  <div class="budget-row">
+                    <span class="lbl">Budget</span>
+                    <span class="budget-val" id="budget-display">0.15 USDC</span>
+                  </div>
+                  <input
+                    type="range"
+                    id="budget-slider"
+                    min="0.01"
+                    max="1.00"
+                    step="0.01"
+                    value="0.15"
+                  />
+                </div>
+                <button class="btn" id="btn-run" onclick="runOrchestration()">Run Agents</button>
+              </div>
+              
+              <!-- Preset task templates -->
+              <div style="margin-top:12px;">
+                <div class="lbl" style="margin-bottom:8px;">Quick Templates</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;" id="preset-chips">
+                  <button class="preset-chip" onclick="usePreset('Research Stellar DeFi trends and x402 micropayment adoption')">&#x1F50D; Stellar DeFi Research</button>
+                  <button class="preset-chip" onclick="usePreset('Analyze the competitive landscape for AI agent marketplaces in 2025')">&#x1F4CA; AI Market Analysis</button>
+                  <button class="preset-chip" onclick="usePreset('Write a TypeScript function to send USDC on Stellar testnet using stellar-sdk')">&#x1F4BB; Stellar USDC Code</button>
+                  <button class="preset-chip" onclick="usePreset('Summarize the key benefits of blockchain micropayments for AI agents')">&#x1F4DD; Micropayments Summary</button>
+                  <button class="preset-chip" onclick="usePreset('Research Claude AI capabilities and compare with GPT-4 for autonomous agent tasks')">&#x1F916; Claude vs GPT-4</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="g2">
+            <div class="card">
+              <div class="card-h">
+                <h2>ðŸ’° Wallet Balances</h2>
+                <span class="tag green">Live</span>
+              </div>
+              <div class="card-b">
+                <div class="g3">
+                  <div class="wc">
+                    <div class="wc-label">Server</div>
+                    <div class="wc-bal" id="bal-server">â€”</div>
+                    <div class="wc-addr" id="addr-server">...</div>
+                  </div>
+                  <div class="wc">
+                    <div class="wc-label">Orchestrator</div>
+                    <div class="wc-bal" id="bal-orch">â€”</div>
+                    <div class="wc-addr" id="addr-orch">...</div>
+                  </div>
+                  <div class="wc">
+                    <div class="wc-label">Buyer</div>
+                    <div class="wc-bal" id="bal-buyer">â€”</div>
+                    <div class="wc-addr" id="addr-buyer">...</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h">
+                <h2>ðŸ“¡ Live Activity Feed</h2>
+                <span class="tag" id="ev-cnt">0 Events</span>
+              </div>
+              <div class="card-b" style="padding: 10px 14px">
+                <div class="feed" id="feed">
+                  <div class="empty-state" id="feed-empty">
+                    <div class="es-icon">ðŸ“¡</div>
+                    <p>Waiting for agent activity...<br />Submit a task to see real-time events</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card result-panel" id="result-panel">
+            <div class="card-h">
+              <h2>âœ… Live Progress & Result</h2>
+              <span class="tag" id="result-tag">Idle</span>
+            </div>
+            <div class="card-b">
+              <div class="result-status" id="result-status-line">
+                Submit a task to see live execution progress and final answer.
+              </div>
+              <div class="result-progress">
+                <div class="progress-meta">
+                  <span id="progress-label">Waiting to start</span>
+                  <span id="progress-percent">0%</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="progress-fill"></div>
+                </div>
+              </div>
+              <div class="result-live" id="result-live"></div>
+              <div class="result-out" id="result-out">No run yet.</div>
+              <div class="chips" id="result-chips"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- â•â•â• PAGE: AGENT REGISTRY â•â•â• -->
+        <div class="page" id="page-agents">
+          <div class="agent-cards" id="agent-cards"></div>
+        </div>
+
+        <!-- â•â•â• PAGE: API STATUS â•â•â• -->
+        <div class="page" id="page-status">
+          <div class="status-grid" id="status-grid"></div>
+
+          <div class="card">
+            <div class="card-h">
+              <h2>ðŸ§  Claude AI Configuration</h2>
+              <span class="tag" id="key-status-tag">Checking...</span>
+            </div>
+            <div class="card-b">
+              <div id="api-key-config">
+                <p class="lbl" style="margin-bottom: 10px; color: var(--text-secondary)">
+                  Configure your Anthropic API key to enable real AI responses (starts with
+                  sk-ant-). Your key is stored in server memory only and never persisted.
+                </p>
+                <div class="task-row">
+                  <div class="task-input-w">
+                    <input
+                      type="password"
+                      id="api-key-input"
+                      class="task-input"
+                      placeholder="sk-ant-..."
+                    />
+                  </div>
+                  <button class="btn" onclick="showSecurityWarning()" id="btn-save-key">
+                    Update Key
+                  </button>
+                </div>
+                <p class="sc-sub" id="key-hint" style="margin-top: 10px">Current: Loading...</p>
+                <p
+                  class="sc-sub"
+                  style="margin-top: 8px; color: var(--text-muted); font-size: 10px"
+                >
+                  ðŸ’¡ Tip: Your key is ephemeral and cleared when the server restarts. For
+                  production, use environment variables.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-h">
+              <h2>ðŸ”Œ API Endpoints</h2>
+              <span class="tag">x402 Paywalled</span>
+            </div>
+            <div class="card-b"><div class="endpoint-list" id="endpoint-list"></div></div>
+          </div>
+          <div class="card">
+            <div class="card-h">
+              <h2>ðŸ” x402 Payment Protocol</h2>
+              <span class="tag purple">Architecture</span>
+            </div>
+            <div class="card-b" id="x402-info"></div>
+          </div>
+        </div>
+
+        <!-- â•â•â• SECURITY WARNING MODAL â•â•â• -->
+        <div
+          id="security-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="security-modal-title"
+          style="
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+          "
+        >
+          <div
+            style="
+              background: var(--bg-card);
+              border: 1px solid var(--border);
+              border-radius: var(--radius);
+              padding: 24px;
+              max-width: 420px;
+              box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            "
+          >
+            <h3
+              id="security-modal-title"
+              style="font-size: 16px; font-weight: 700; margin-bottom: 12px; color: var(--red)"
+            >
+              ðŸ” API Key Security Warning
+            </h3>
+            <div
+              style="
+                font-size: 12px;
+                color: var(--text-secondary);
+                line-height: 1.7;
+                margin-bottom: 16px;
+              "
+            >
+              <p style="margin-bottom: 10px"><strong>Your API key will be:</strong></p>
+              <ul style="margin-left: 16px; margin-bottom: 10px">
+                <li>âœ“ Sent over HTTPS only</li>
+                <li>âœ“ Stored in server memory (session-only)</li>
+                <li>âœ“ Never persisted to disk or logs</li>
+                <li>âœ“ Cleared when server restarts</li>
+              </ul>
+              <p style="margin-bottom: 10px"><strong>Your API key will NOT be:</strong></p>
+              <ul style="margin-left: 16px; margin-bottom: 10px">
+                <li>âœ— Stored in browser storage (localStorage/sessionStorage)</li>
+                <li>âœ— Sent to third parties</li>
+                <li>âœ— Logged or exposed in error messages</li>
+                <li>âœ— Persisted across server restarts</li>
+              </ul>
+              <p style="margin-top: 10px; color: var(--amber)">
+                <strong>âš ï¸ Only submit your key if you trust this server.</strong>
+              </p>
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: flex-end">
+              <button
+                class="btn"
+                style="
+                  background: var(--bg-input);
+                  color: var(--text-primary);
+                  padding: 9px 16px;
+                  font-size: 11px;
+                "
+                onclick="closeSecurityModal()"
+              >
+                Cancel
+              </button>
+              <button
+                class="btn"
+                style="padding: 9px 16px; font-size: 11px"
+                onclick="confirmApiKeySubmission()"
+              >
+                I Understand, Submit Key
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- â•â•â• PAGE: TRANSACTIONS â•â•â• -->
+        <div class="page" id="page-transactions">
+          <div class="card">
+            <div class="card-h">
+              <h2>ðŸ”— Stellar Testnet Transactions</h2>
+              <span class="tag green" id="tx-total">Loading...</span>
+            </div>
+            <div class="card-b" style="padding: 0">
+              <table class="tx-table" id="tx-table">
+                <thead>
+                  <tr>
+                    <th>Hash</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Memo</th>
+                    <th>Time</th>
+                  </tr>
+                </thead>
+                <tbody id="tx-body">
+                  <tr>
+                    <td
+                      colspan="5"
+                      style="text-align: center; padding: 32px; color: var(--text-muted)"
+                    >
+                      Loading transactions...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <div
+                style="padding: 14px; text-align: center; border-top: 1px solid var(--border)"
+                id="tx-pagination"
+              >
+                <button
+                  class="btn"
+                  id="btn-load-more"
+                  onclick="loadMoreTransactions()"
+                  style="padding: 8px 16px; font-size: 11.5px; display: none"
+                >
+                  Load More
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      
+        <!-- PAGE: RUN HISTORY -->
+        <div class="page" id="page-history">
+          <div class="card">
+            <div class="card-h">
+              <h2>&#x1F551; Run History</h2>
+              <span class="tag green" id="history-total">Loading...</span>
+            </div>
+            <div class="card-b" style="padding:0;" id="history-list">
+              <div class="empty-state" style="padding:40px 16px;">
+                <div class="es-icon">&#x1F551;</div>
+                <p>No runs yet. Submit a task to see history here.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <script>
+      let evCnt = 0,
+        isRunning = false
+      let activeRun = null
+      const pageTitles = {
+        orchestrator: 'Task Orchestrator',
+        agents: 'Agent Registry',
+        status: 'API Status',
+        transactions: 'Transactions',
+        history: 'Run History',
+      }
+
+      function setResultTag(text, tone = '') {
+        const tag = document.getElementById('result-tag')
+        tag.textContent = text
+        tag.className = tone ? `tag ${tone}` : 'tag'
+      }
+
+      function ensureResultPanelVisible() {
+        const p = document.getElementById('result-panel')
+        p.classList.add('visible')
+        return p
+      }
+
+      function appendResultLog(line) {
+        const out = document.getElementById('result-out')
+        const stamp = new Date().toLocaleTimeString()
+        const next =
+          `${out.textContent === 'No run yet.' ? '' : out.textContent}\n[${stamp}] ${line}`.trim()
+        const lines = next.split('\n')
+        out.textContent = lines.slice(-160).join('\n')
+        out.scrollTop = out.scrollHeight
+      }
+
+      function pushLiveLine(line) {
+        const box = document.getElementById('result-live')
+        const item = document.createElement('div')
+        item.className = 'live-line'
+        item.textContent = line
+        box.prepend(item)
+        while (box.children.length > 6) box.removeChild(box.lastChild)
+      }
+
+      function getRunProgressInfo(r = activeRun) {
+        if (!r) return { planned: 0, completed: 0, percent: 0 }
+        const planned = Math.max(Number(r.planned || 0), Number(r.completed || 0), 0)
+        const completed = Math.min(Number(r.completed || 0), planned || Number(r.completed || 0))
+        if (!planned) return { planned, completed, percent: r.running ? 5 : 100 }
+        const raw = (completed / planned) * 100
+        const visible = r.running && completed === 0 ? 8 : raw
+        const bounded = r.running ? Math.min(visible, 98) : 100
+        return { planned, completed, percent: Math.max(0, Math.min(100, bounded)) }
+      }
+
+      function stopRunHeartbeat() {
+        if (!activeRun?.heartbeatTimer) return
+        clearInterval(activeRun.heartbeatTimer)
+        activeRun.heartbeatTimer = null
+      }
+
+      function renderLiveChips(r = activeRun) {
+        if (!r) return
+        const elapsedMs = Date.now() - r.startedAt
+        const elapsedSec = (elapsedMs / 1000).toFixed(1)
+        const { planned, completed, percent } = getRunProgressInfo(r)
+        const progress = planned > 0 ? `${completed}/${planned}` : `${completed}`
+        const status = r.running ? 'Running' : 'Complete'
+        document.getElementById('result-chips').innerHTML = `
+        <div class="chip">Status: <span class="v">${status}</span></div>
+        <div class="chip">Progress: <span class="v">${progress}</span></div>
+        <div class="chip">Spent: <span class="v">${r.spent.toFixed(2)} / ${r.budget.toFixed(2)} USDC</span></div>
+        <div class="chip">Time: <span class="v">${elapsedSec}s</span></div>
+      `
+        document.getElementById('progress-fill').style.width = `${percent.toFixed(1)}%`
+        document.getElementById('progress-percent').textContent = `${Math.round(percent)}%`
+        document.getElementById('progress-label').textContent = r.running
+          ? `Running Â· ${progress} agents complete`
+          : `Completed Â· ${progress} agents complete`
+      }
+
+      function startLiveRun(task, budget) {
+        stopRunHeartbeat()
+        activeRun = {
+          task,
+          budget,
+          startedAt: Date.now(),
+          lastUpdateAt: Date.now(),
+          planned: 0,
+          completed: 0,
+          spent: 0,
+          running: true,
+          startedAgents: new Set(),
+          completedAgents: new Set(),
+          heartbeatTimer: null,
+        }
+        const panel = ensureResultPanelVisible()
+        panel.classList.add('running')
+        setResultTag('Running', 'amber')
+        document.getElementById('result-status-line').textContent =
+          `Working on: "${task}". Live updates will appear below as each agent responds.`
+        document.getElementById('result-live').innerHTML = ''
+        document.getElementById('result-out').textContent = 'Starting orchestrator...'
+        pushLiveLine('Orchestrator started')
+        activeRun.heartbeatTimer = setInterval(() => {
+          if (!activeRun?.running) return
+          const idleMs = Date.now() - (activeRun.lastUpdateAt || activeRun.startedAt)
+          if (idleMs >= 8000) {
+            appendResultLog('Still processing... waiting for the next agent response.')
+            activeRun.lastUpdateAt = Date.now()
+          }
+        }, 3000)
+        renderLiveChips(activeRun)
+      }
+
+      function trackLiveEvent(ev) {
+        if (!activeRun || !activeRun.running) return
+        activeRun.lastUpdateAt = Date.now()
+        switch (ev.type) {
+          case 'orchestrator_plan':
+            activeRun.planned = Number(ev.subtaskCount) || activeRun.planned
+            pushLiveLine(`Plan ready: ${activeRun.planned} subtasks`)
+            appendResultLog(`Plan created: ${ev.plan || 'Multi-agent flow selected.'}`)
+            document.getElementById('result-status-line').textContent =
+              `Plan ready. Executing ${activeRun.planned || 'multiple'} agent tasks now.`
+            break
+          case 'agent_call':
+            {
+              const agentKey = ev.agentId || ev.agent || 'unknown-agent'
+              if (!activeRun.startedAgents.has(agentKey)) {
+                activeRun.startedAgents.add(agentKey)
+                pushLiveLine(`${ev.agent || 'Agent'} started`)
+                appendResultLog(`Calling ${ev.agent || ev.agentId} (${ev.cost || 'n/a'} USDC)`)
+                document.getElementById('result-status-line').textContent =
+                  `${ev.agent || 'Agent'} is running now...`
+              }
+            }
+            break
+          case 'x402_payment':
+            appendResultLog(
+              `x402 payment settled for ${ev.agent || 'agent'} (${ev.amount || '?'} ${ev.currency || ''})`
+            )
+            break
+          case 'x402_retry':
+            appendResultLog(`x402 retry for ${ev.agent || 'agent'}; fallback path engaged`)
+            break
+          case 'agent_response':
+            {
+              const agentKey = ev.agentId || ev.agent || `agent-${activeRun.completed + 1}`
+              if (!activeRun.completedAgents.has(agentKey)) {
+                activeRun.completedAgents.add(agentKey)
+                activeRun.completed += 1
+                activeRun.spent += Number.parseFloat(ev.cost || '0') || 0
+                pushLiveLine(`${ev.agent || 'Agent'} finished`)
+                appendResultLog(
+                  `${ev.agent || 'Agent'} output: ${ev.resultPreview || 'Result received.'}`
+                )
+              }
+            }
+            break
+          case 'budget_limit':
+            appendResultLog(`Budget limit reached: ${ev.message || `${ev.agent} skipped`}`)
+            document.getElementById('result-status-line').textContent =
+              'Budget limit reached for one of the planned agents.'
+            break
+          case 'orchestrator_complete':
+            activeRun.running = false
+            stopRunHeartbeat()
+            pushLiveLine('Run completed')
+            break
+          default:
+            break
+        }
+        renderLiveChips(activeRun)
+      }
+
+      // â”€â”€â”€ Page Nav â”€â”€â”€
+      function showPage(id) {
+        document.querySelectorAll('.page').forEach((p) => p.classList.remove('active'))
+        document.getElementById(`page-${id}`).classList.add('active')
+        document.querySelectorAll('.sb-item').forEach((i) => i.classList.remove('active'))
+        document.querySelector(`.sb-item[data-page="${id}"]`).classList.add('active')
+        document.getElementById('topbar-title').textContent = pageTitles[id] || id
+        if (id === 'agents') loadAgentPage()
+        if (id === 'status') loadStatusPage()
+        if (id === 'transactions') loadTxPage()
+        if (id === 'history') loadHistoryPage()
+      }
+
+      // â”€â”€â”€ Budget Slider â”€â”€â”€
+      const bSlider = document.getElementById('budget-slider')
+      const bDisp = document.getElementById('budget-display')
+      bSlider.addEventListener('input', () => {
+        bDisp.textContent = `${parseFloat(bSlider.value).toFixed(2)} USDC`
+      })
+
+      // â”€â”€â”€ Load Agents (sidebar) â”€â”€â”€
+      async function loadAgents() {
+        try {
+          const agents = await (await fetch('/api/agents')).json()
+          document.getElementById('nav-cnt').textContent = agents.length
+          document.getElementById('sb-agents').innerHTML = agents
+            .map(
+              (a) => `
+          <div class="sb-agent" id="agent-${a.id}">
+            <span class="dot-on"></span>
+            <div class="sb-agent-info">
+              <div class="sb-agent-name">${a.name}</div>
+              <div class="sb-agent-price">${a.price} USDC</div>
+            </div>
+          </div>
+        `
+            )
+            .join('')
+        } catch {}
+      }
+
+      // â”€â”€â”€ Load Agent Registry Page â”€â”€â”€
+      async function loadAgentPage() {
+        try {
+          const agents = await (await fetch('/api/agents')).json()
+          document.getElementById('agent-cards').innerHTML = agents
+            .map(
+              (a) => `
+          <div class="ac">
+            <div class="ac-head">
+              <div class="ac-name">${a.name}</div>
+              <div class="ac-status"><span class="dot-on"></span> Online</div>
+            </div>
+            <div class="ac-desc">${a.description || a.capability}</div>
+            <div class="ac-meta">
+              <span class="ac-tag price">ðŸ’° ${a.price} ${a.currency}</span>
+              <span class="ac-tag model">ðŸ¤– ${a.model}</span>
+              <span class="ac-tag endpoint">ðŸ”Œ ${a.endpoint}</span>
+            </div>
+          </div>
+        `
+            )
+            .join('')
+        } catch {}
+      }
+
+      // â”€â”€â”€ Load API Status Page â”€â”€â”€
+      async function loadStatusPage() {
+        try {
+          const s = await (await fetch('/api/status')).json()
+          const k = await (await fetch('/api/config/apikey')).json()
+
+          document.getElementById('status-grid').innerHTML = `
+          <div class="status-card"><div class="sc-icon">ðŸŸ¢</div><div class="sc-label">System Status</div><div class="sc-value">${s.status?.toUpperCase()}</div><div class="sc-sub">FluxPay v${s.version}</div></div>
+          <div class="status-card"><div class="sc-icon">ðŸŒ</div><div class="sc-label">Network</div><div class="sc-value">${s.network}</div><div class="sc-sub">${s.facilitator}</div></div>
+          <div class="status-card"><div class="sc-icon">ðŸ¤–</div><div class="sc-label">Agents</div><div class="sc-value">${s.agents}</div><div class="sc-sub">Claude ${s.claudeEnabled ? 'âœ… Connected' : 'âŒ Off'}</div></div>
+        `
+
+          const tag = document.getElementById('key-status-tag')
+          const hint = document.getElementById('key-hint')
+          if (k.configured) {
+            tag.textContent = 'Active'
+            tag.className = 'tag green'
+            hint.textContent = `Current: ${k.masked}`
+          } else {
+            tag.textContent = 'Not Configured'
+            tag.className = 'tag red'
+            hint.textContent = 'Current: No key set (using fallbacks)'
+          }
+
+          const eps = [
+            { m: 'GET', p: '/api/premium/research', pr: '$0.01', pw: true },
+            { m: 'GET', p: '/api/premium/summarize', pr: '$0.01', pw: true },
+            { m: 'GET', p: '/api/premium/analyze', pr: '$0.05', pw: true },
+            { m: 'GET', p: '/api/premium/code', pr: '$0.03', pw: true },
+            { m: 'POST', p: '/api/orchestrate', pr: '', pw: false },
+            { m: 'GET', p: '/api/agents', pr: '', pw: false },
+            { m: 'GET', p: '/api/wallet/balances', pr: '', pw: false },
+            { m: 'GET', p: '/api/wallet/transactions', pr: '', pw: false },
+            { m: 'GET', p: '/api/status', pr: '', pw: false },
+            { m: 'GET', p: '/api/events', pr: '', pw: false },
+          ]
+
+          document.getElementById('endpoint-list').innerHTML = eps
+            .map(
+              (e) => `
+          <div class="ep-item">
+            <span class="ep-method ${e.m.toLowerCase()}">${e.m}</span>
+            <span class="ep-path">${e.p}</span>
+            ${e.pw ? `<span class="ep-price">ðŸ”’ ${e.pr}</span>` : '<span class="ep-free">Free</span>'}
+          </div>
+        `
+            )
+            .join('')
+
+          const x4 = s.x402 || {}
+          document.getElementById('x402-info').innerHTML = `
+          <div style="font-size:12px;color:var(--text-secondary);line-height:1.8;">
+            <p style="margin-bottom:10px;"><strong style="color:var(--text-primary);">Middleware:</strong> ${x4.middleware || 'N/A'}</p>
+            <p style="margin-bottom:10px;"><strong style="color:var(--text-primary);">Client:</strong> ${x4.client || 'N/A'}</p>
+            <p style="margin-bottom:10px;"><strong style="color:var(--text-primary);">Flow:</strong></p>
+            <div style="background:var(--bg-card-alt);padding:12px 16px;border-radius:var(--radius-sm);font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.8;color:var(--accent-light);">
+              1. Orchestrator â†’ GET /api/premium/* â†’ Server<br/>
+              2. Server returns <span style="color:var(--amber);">402 Payment Required</span> (price, network, payTo)<br/>
+              3. <span style="color:var(--purple);">wrapFetchWithPayment</span> auto-signs Stellar USDC tx<br/>
+              4. Retries with <span style="color:var(--green);">X-PAYMENT</span> header<br/>
+              5. Facilitator verifies â†’ settles on-chain (~5s)<br/>
+              6. Server returns <span style="color:var(--green);">200 OK</span> + Claude response
+            </div>
+          </div>
+        `
+        } catch {}
+      }
+
+      // â”€â”€â”€ Load Transactions Page â”€â”€â”€
+      let txCursor = null
+      const txLimit = 10
+
+      async function loadTxPage(isLoadMore = false) {
+        if (!isLoadMore) {
+          txCursor = null
+          document.getElementById('tx-body').innerHTML =
+            '<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--text-muted);">Loading transactions...</td></tr>'
+          document.getElementById('btn-load-more').style.display = 'none'
+        }
+
+        try {
+          const url =
+            `/api/wallet/transactions?limit=${txLimit}` + (txCursor ? `&cursor=${txCursor}` : '')
+          const txs = await (await fetch(url)).json()
+
+          if (!isLoadMore) {
+            document.getElementById('tx-cnt').textContent = txs.length
+            document.getElementById('tx-total').textContent = `${txs.length} Transactions`
+            if (!txs.length) {
+              document.getElementById('tx-body').innerHTML =
+                '<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--text-muted);">No transactions yet. Run the orchestrator first!</td></tr>'
+              return
+            }
+            document.getElementById('tx-body').innerHTML = ''
+          }
+
+          const rowsHtml = txs
+            .map((tx) => {
+              const ops = tx.operations || []
+              const op = ops[0] || {}
+              let amt = 'â€”'
+              if (op.amount) {
+                const num = Number.parseFloat(op.amount)
+                amt = Number.isFinite(num)
+                  ? `${num.toFixed(2)} ${op.asset_code || 'XLM'}`
+                  : `${op.amount} ${op.asset_code || 'XLM'}`
+              } else if (op.type === 'invoke_host_function') {
+                amt = 'contract call'
+              }
+
+              const hash = tx.hash || tx.id || ''
+              const url = `https://stellar.expert/explorer/testnet/tx/${hash}`
+              const timeRaw = tx.created_at || tx.createdAt || null
+              const time = timeRaw ? new Date(timeRaw).toLocaleString() : 'â€”'
+              const memoValue = tx.memo_type === 'none' ? 'none' : tx.memo || 'â€”'
+              const opType = op.type ? op.type.replaceAll('_', ' ') : 'â€”'
+              return `<tr>
+            <td><a href="${url}" target="_blank" class="tx-hash">${hash.slice(0, 10)}...${hash.slice(-6)}</a></td>
+            <td>${opType}</td>
+            <td><span class="tx-amount">${amt}</span></td>
+            <td><span class="tx-memo">${memoValue}</span></td>
+            <td><span class="tx-time">${time}</span></td>
+          </tr>`
+            })
+            .join('')
+
+          if (isLoadMore) {
+            document.getElementById('tx-body').insertAdjacentHTML('beforeend', rowsHtml)
+            const currentTotal = document.getElementById('tx-body').children.length
+            document.getElementById('tx-cnt').textContent = currentTotal
+            document.getElementById('tx-total').textContent = `${currentTotal} Transactions`
+          } else {
+            document.getElementById('tx-body').innerHTML = rowsHtml
+          }
+
+          if (txs.length === txLimit) {
+            txCursor = txs[txs.length - 1].paging_token
+            document.getElementById('btn-load-more').style.display = 'inline-block'
+          } else {
+            document.getElementById('btn-load-more').style.display = 'none'
+          }
+        } catch (err) {
+          if (!isLoadMore) {
+            document.getElementById('tx-body').innerHTML =
+              '<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--text-muted);">Failed to load transactions.</td></tr>'
+          }
+          console.error(err)
+        }
+      }
+
+      async function loadMoreTransactions() {
+        const btn = document.getElementById('btn-load-more')
+        btn.disabled = true
+        btn.textContent = 'Loading...'
+        await loadTxPage(true)
+        btn.disabled = false
+        btn.textContent = 'Load More'
+      }
+
+      // â”€â”€â”€ Load Wallets â”€â”€â”€
+      async function loadWallets() {
+        try {
+          const w = await (await fetch('/api/wallet/balances')).json()
+          for (const [k, d] of Object.entries(w)) {
+            const bk = k === 'orchestrator' ? 'orch' : k
+            const balEl = document.getElementById(`bal-${bk}`)
+            const addrEl = document.getElementById(`addr-${bk}`)
+            const mEl = document.getElementById(`mbal-${bk}`)
+            if (balEl && d.balances) {
+              const u = d.balances.find((b) => b.asset === 'USDC')
+              const x = d.balances.find((b) => b.asset === 'XLM')
+              if (u && parseFloat(u.balance) > 0) {
+                balEl.textContent = `${parseFloat(u.balance).toFixed(2)} USDC`
+                if (mEl) mEl.textContent = `${parseFloat(u.balance).toFixed(1)} USDC`
+              } else if (x) {
+                balEl.textContent = `${parseFloat(x.balance).toFixed(2)} XLM`
+                if (mEl) mEl.textContent = `${parseFloat(x.balance).toFixed(0)} XLM`
+              }
+            }
+            if (addrEl && d.address)
+              addrEl.textContent = `${d.address.slice(0, 6)}...${d.address.slice(-4)}`
+          }
+        } catch {}
+      }
+
+      // â”€â”€â”€ SSE â”€â”€â”€
+      function connectSSE() {
+        const es = new EventSource('/api/events')
+        es.onmessage = (e) => {
+          try {
+            const ev = JSON.parse(e.data)
+            if (ev.type !== 'connected') addFeed(ev)
+          } catch {}
+        }
+        es.onerror = () => setTimeout(connectSSE, 3000)
+      }
+
+      function addFeed(ev) {
+        const f = document.getElementById('feed')
+        const em = document.getElementById('feed-empty')
+        if (em) em.style.display = 'none'
+        evCnt++
+        document.getElementById('ev-cnt').textContent = `${evCnt} Events`
+        const el = document.createElement('div')
+        el.className = 'fi'
+        let ic = '\u{1F4E1}',
+          cl = 'agt',
+          lb = '',
+          sb = ''
+        switch (ev.type) {
+          case 'orchestrator_start':
+            ic = '\u{1F3AF}'
+            cl = 'pln'
+            lb = 'Orchestrator Started'
+            sb = `Task: ${ev.task?.substring(0, 45)}...`
+            break
+          case 'orchestrator_plan':
+            ic = '\u{1F4CB}'
+            cl = 'pln'
+            lb = `Plan: ${ev.plan?.substring(0, 40)}`
+            sb = `${ev.subtaskCount} subtasks`
+            break
+          case 'agent_call':
+            ic = '\u26A1'
+            cl = 'agt'
+            lb = `${ev.agent} called`
+            sb = `${ev.cost} USDC | ${ev.paymentFlow || 'stellar'}`
+            highlightAgent(ev.agentId)
+            break
+          case 'x402_payment':
+            ic = '\u{1F510}'
+            cl = 'x4'
+            lb = `x402: ${ev.agent}`
+            sb = `${ev.amount} ${ev.currency} via x402${ev.verification === 'unverified' ? ' (header pending)' : ''}`
+            break
+          case 'x402_retry':
+            ic = '\u{1F501}'
+            cl = 'x4'
+            lb = 'x402 retry handled'
+            sb = `${ev.agent || 'agent'} | fallback flow active`
+            break
+          case 'agent_response':
+            ic = '\u2705'
+            cl = 'ok'
+            lb = `${ev.agent} responded`
+            sb = `${ev.paidVia ? '[' + ev.paidVia + '] ' : ''}${(ev.resultPreview || 'Output received').substring(0, 40)}...`
+            break
+          case 'payment':
+            ic = '\u{1F4B8}'
+            cl = 'pay'
+            lb = `${ev.from} -> ${ev.to}`
+            sb = `${ev.amount} ${ev.currency} | ${ev.method || 'stellar'}`
+            break
+          case 'budget_limit':
+            ic = '\u{1F6D1}'
+            cl = 'bgt'
+            lb = `Budget: ${ev.agent} skipped`
+            sb = `Need ${ev.cost}, ${ev.remaining} left`
+            break
+          case 'orchestrator_complete':
+            ic = '\u{1F3C1}'
+            cl = 'ok'
+            lb = `Done - ${ev.totalSpent} USDC`
+            sb = `${ev.agentsUsed} agents | ${ev.elapsed}`
+            break
+          case 'error':
+            ic = '\u26A0\uFE0F'
+            cl = 'bgt'
+            lb = 'Run Error'
+            sb = (ev.message || 'Unknown error').substring(0, 60)
+            break
+          default:
+            lb = ev.type
+            sb = JSON.stringify(ev).substring(0, 60)
+        }
+        const at = ev.timestamp
+          ? new Date(ev.timestamp).toLocaleTimeString([], {
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+            })
+          : null
+        if (at) sb = sb ? `${sb} | ${at}` : at
+        const lk = ev.explorerUrl
+          ? `<a href="${ev.explorerUrl}" target="_blank" class="fi-link">TX &nearr;</a>`
+          : ''
+        el.innerHTML = `<div class="fi-icon ${cl}">${ic}</div><div class="fi-info"><div class="fi-l">${lb}</div><div class="fi-s">${sb}</div></div>${lk}`
+        f.prepend(el)
+        trackLiveEvent(ev)
+      }
+
+      function highlightAgent(id) {
+        const c = document.getElementById(`agent-${id}`)
+        if (c) {
+          c.querySelector('.dot-on')?.classList.add('pulse')
+          setTimeout(() => c.querySelector('.dot-on')?.classList.remove('pulse'), 3000)
+        }
+      }
+
+      // â”€â”€â”€ Orchestrate â”€â”€â”€
+      async function runOrchestration() {
+        if (isRunning) return
+        isRunning = true
+        const task = document.getElementById('task-input').value.trim()
+        if (!task) {
+          document.getElementById('task-input').focus()
+          isRunning = false
+          return
+        }
+        const budget = parseFloat(bSlider.value)
+        const btn = document.getElementById('btn-run')
+        btn.disabled = true
+        btn.innerHTML = '<span class="spinner"></span>Running Agents...'
+        startLiveRun(task, budget)
+        try {
+          const r = await (
+            await fetch('/api/orchestrate', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ task, budget }),
+            })
+          ).json()
+          showResult(r)
+          loadWallets()
+        } catch (e) {
+          addFeed({ type: 'error', message: e.message })
+          if (activeRun) activeRun.running = false
+          stopRunHeartbeat()
+          setResultTag('Error', 'amber')
+          document.getElementById('result-status-line').textContent = `Run failed: ${e.message}`
+          renderLiveChips(activeRun)
+        } finally {
+          isRunning = false
+          btn.disabled = false
+          btn.innerHTML = 'Run Agents'
+        }
+      }
+
+      function normalizeFinalAnswer(text) {
+        if (!text) return 'No final answer returned.'
+        let out = String(text).trim()
+        out = out.replace(/^```[a-zA-Z]*\n?/g, '').replace(/```$/g, '')
+        out = out.replace(/^#{1,6}\s*/gm, '')
+        out = out.replace(/\n{3,}/g, '\n\n')
+        return out.trim()
+      }
+
+      function showResult(r) {
+        const p = document.getElementById('result-panel')
+        const out = document.getElementById('result-out')
+        const ch = document.getElementById('result-chips')
+        p.classList.add('visible')
+        p.classList.remove('running')
+        setResultTag('Complete', 'green')
+        stopRunHeartbeat()
+        document.getElementById('result-status-line').textContent =
+          'Execution complete. Final answer and per-agent outputs are shown below.'
+
+        const successful = (r.results || []).filter((x) => !x.skipped)
+        const preferred =
+          successful.find((x) => x.agentId === 'summary-bot') ||
+          successful.find((x) => x.agentId === 'analyst-bot') ||
+          successful[0]
+        const finalAnswer = normalizeFinalAnswer(preferred?.output || 'No final answer returned.')
+
+        let details = ''
+        for (const x of r.results || []) {
+          details += x.skipped
+            ? `\n[SKIPPED] ${x.agentId}: ${x.reason}\n`
+            : `\n--- ${x.agentName} (${x.cost} ${x.currency}) ---\n${x.output}\n`
+        }
+
+        out.textContent = `FINAL ANSWER\n${finalAnswer}\n\nAGENT DETAILS${details}`
+        const txL = (r.payments || [])
+          .map(
+            (p) =>
+              `<a href="${p.explorerUrl}" target="_blank" class="fi-link">${p.txHash?.slice(0, 8)} &nearr;</a>`
+          )
+          .join(' ')
+        ch.innerHTML = `
+        <div class="chip">Agents: <span class="v">${r.agentsUsed || 0}</span></div>
+        <div class="chip">Spent: <span class="v">${r.totalSpent || '0'} USDC</span></div>
+        <div class="chip">TXs: <span class="v">${r.txCount || 0}</span></div>
+        <div class="chip">Protocol: <span class="v">${r.paymentProtocol || 'stellar'}</span></div>
+        <div class="chip">Time: <span class="v">${r.elapsed || '-'}</span></div>
+        ${r.budgetExhausted ? '<div class="chip" style="color:var(--amber)">Budget Used</div>' : ''}
+        ${txL ? `<div class="chip" style="flex-wrap:wrap;gap:4px;">Verify: ${txL}</div>` : ''}
+      `
+
+        if (activeRun) {
+          activeRun.running = false
+          activeRun.completed = Number(r.agentsUsed || activeRun.completed || 0)
+          activeRun.planned = Math.max(
+            activeRun.planned || 0,
+            Number(r.agentsUsed || 0) + Number(r.agentsSkipped || 0)
+          )
+          activeRun.spent = Number.parseFloat(r.totalSpent || activeRun.spent || 0)
+        }
+        renderLiveChips(activeRun)
+        pushLiveLine('Final answer generated')
+        // Show export/share buttons + store runId
+        if (r.runId) { window._lastRunId = r.runId }
+        var btnExport = document.getElementById('btn-export')
+        var btnShare = document.getElementById('btn-share')
+        if (btnExport) btnExport.style.display = 'inline-block'
+        if (btnShare) btnShare.style.display = 'inline-block'
+      }
+
+      document.getElementById('task-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault()
+          runOrchestration()
+        }
+      })
+
+      // â”€â”€â”€ Security Modal Functions â”€â”€â”€
+      function showSecurityWarning() {
+        const key = document.getElementById('api-key-input').value.trim()
+        if (!key) {
+          alert('Please enter an API key first')
+          return
+        }
+        if (!key.startsWith('sk-ant-')) {
+          alert('Please enter a valid Anthropic API key starting with sk-ant-')
+          return
+        }
+        const modal = document.getElementById('security-modal')
+        modal.style.display = 'flex'
+
+        // Escape key handler â€” stored on modal so closeSecurityModal can remove it
+        modal._escHandler = function (e) {
+          if (e.key === 'Escape') closeSecurityModal()
+        }
+        document.addEventListener('keydown', modal._escHandler)
+
+        // Focus trap: collect focusable elements inside the modal
+        modal._trapHandler = function (e) {
+          if (e.key !== 'Tab') return
+          const focusable = Array.from(
+            modal.querySelectorAll(
+              'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+            )
+          ).filter((el) => !el.disabled)
+          if (!focusable.length) return
+          const first = focusable[0]
+          const last = focusable[focusable.length - 1]
+          if (e.shiftKey) {
+            if (document.activeElement === first) {
+              e.preventDefault()
+              last.focus()
+            }
+          } else {
+            if (document.activeElement === last) {
+              e.preventDefault()
+              first.focus()
+            }
+          }
+        }
+        document.addEventListener('keydown', modal._trapHandler)
+
+        // Focus the Cancel button (first actionable control)
+        const cancelBtn = modal.querySelector('button')
+        if (cancelBtn) cancelBtn.focus()
+      }
+
+      function closeSecurityModal() {
+        const modal = document.getElementById('security-modal')
+        modal.style.display = 'none'
+
+        // Remove Escape and focus-trap handlers
+        if (modal._escHandler) {
+          document.removeEventListener('keydown', modal._escHandler)
+          modal._escHandler = null
+        }
+        if (modal._trapHandler) {
+          document.removeEventListener('keydown', modal._trapHandler)
+          modal._trapHandler = null
+        }
+
+        // Return focus to the API key input
+        const input = document.getElementById('api-key-input')
+        if (input) input.focus()
+      }
+
+      function confirmApiKeySubmission() {
+        closeSecurityModal()
+        saveApiKey()
+      }
+
+      async function saveApiKey() {
+        const key = document.getElementById('api-key-input').value.trim()
+        const btn = document.getElementById('btn-save-key')
+        if (!key || !key.startsWith('sk-ant-')) {
+          alert('Please enter a valid Anthropic API key starting with sk-ant-')
+          return
+        }
+        btn.disabled = true
+        btn.textContent = 'Saving...'
+        try {
+          const res = await fetch('/api/config/apikey', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ apiKey: key }),
+          })
+          const d = await res.json()
+          if (d.success) {
+            alert(
+              'âœ… API Key updated successfully! Agents will now use your key.\n\nâš ï¸ Remember: Your key is stored in server memory only and will be cleared when the server restarts.'
+            )
+            document.getElementById('api-key-input').value = ''
+            loadStatusPage()
+          } else {
+            alert(`Error: ${d.error}`)
+          }
+        } catch (err) {
+          alert(`Failed to save key: ${err.message}`)
+        } finally {
+          btn.disabled = false
+          btn.textContent = 'Update Key'
+        }
+      }
+
+      // â”€â”€â”€ Init â”€â”€â”€
+
+      // ─── ANIMATIONS & UX ENHANCEMENTS ────────────────────────────────────
+
+      // Toast notifications
+      function showToast(msg, type, duration) {
+        type = type || 'info'; duration = duration || 3200;
+        var container = document.getElementById('toast-container');
+        if (!container) {
+          container = document.createElement('div');
+          container.id = 'toast-container';
+          document.body.appendChild(container);
+        }
+        var icons = { success: '✅', error: '❌', info: '💡', warning: '⚠️', payment: '💸' };
+        var toast = document.createElement('div');
+        toast.className = 'toast ' + type;
+        var iconSpan = document.createElement('span');
+        iconSpan.className = 'toast-icon';
+        iconSpan.textContent = icons[type] || '💡';
+        var msgSpan = document.createElement('span');
+        msgSpan.className = 'toast-msg';
+        msgSpan.textContent = msg;
+        toast.appendChild(iconSpan);
+        toast.appendChild(msgSpan);
+        container.appendChild(toast);
+        setTimeout(function() {
+          toast.classList.add('out');
+          toast.addEventListener('animationend', function() { toast.remove(); }, { once: true });
+        }, duration);
+      }
+
+      // Animated counter
+      function animateCounter(el, targetText, duration) {
+        duration = duration || 800;
+        var match = String(targetText).match(/^([\d,]+\.?\d*)(.*)/);
+        if (!match) { el.textContent = targetText; return; }
+        var target = parseFloat(match[1].replace(/,/g, ''));
+        var suffix = match[2] || '';
+        var decimals = match[1].includes('.') ? match[1].split('.')[1].length : 0;
+        var start = performance.now();
+        function tick(now) {
+          var p = Math.min((now - start) / duration, 1);
+          var eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = (target * eased).toFixed(decimals) + suffix;
+          if (p < 1) requestAnimationFrame(tick);
+          else el.textContent = target.toFixed(decimals) + suffix;
+        }
+        requestAnimationFrame(tick);
+      }
+
+      // Typing title effect
+      function typeTitle(el, text, speed) {
+        speed = speed || 38;
+        el.textContent = '';
+        if (!document.getElementById('cursor-blink-style')) {
+          var s = document.createElement('style');
+          s.id = 'cursor-blink-style';
+          s.textContent = '@keyframes cursorBlink{0%,100%{opacity:1}50%{opacity:0}}';
+          document.head.appendChild(s);
+        }
+        var cursor = document.createElement('span');
+        cursor.style.cssText = 'display:inline-block;width:2px;height:0.9em;background:var(--accent);margin-left:2px;vertical-align:middle;animation:cursorBlink 0.7s step-end infinite;border-radius:1px;';
+        el.appendChild(cursor);
+        var i = 0;
+        var iv = setInterval(function() {
+          el.insertBefore(document.createTextNode(text[i++]), cursor);
+          if (i >= text.length) { clearInterval(iv); setTimeout(function() { cursor.remove(); }, 700); }
+        }, speed);
+      }
+
+      // Confetti burst
+      function confettiBurst(x, y) {
+        if (!document.getElementById('confetti-style')) {
+          var s = document.createElement('style');
+          s.id = 'confetti-style';
+          s.textContent = '@keyframes confettiP{0%{transform:translate(0,0) rotate(0deg);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}';
+          document.head.appendChild(s);
+        }
+        var colors = ['#6366f1','#a855f7','#22d3ee','#34d399','#fbbf24','#f472b6'];
+        var host = document.createElement('div');
+        host.style.cssText = 'position:fixed;left:' + x + 'px;top:' + y + 'px;pointer-events:none;z-index:99999;';
+        document.body.appendChild(host);
+        for (var i = 0; i < 52; i++) {
+          var p = document.createElement('div');
+          var angle = Math.random() * 360;
+          var dist = 60 + Math.random() * 130;
+          var size = 4 + Math.random() * 6;
+          p.style.cssText = 'position:absolute;width:' + size + 'px;height:' + size + 'px;border-radius:' + (Math.random()>.5?'50%':'2px') + ';background:' + colors[Math.floor(Math.random()*colors.length)] + ';left:0;top:0;--dx:' + (Math.cos(angle*Math.PI/180)*dist) + 'px;--dy:' + (Math.sin(angle*Math.PI/180)*dist) + 'px;--rot:' + (Math.random()*720-360) + 'deg;animation:confettiP 0.95s ease-out ' + (Math.random()*0.1) + 's forwards;';
+          host.appendChild(p);
+        }
+        setTimeout(function() { host.remove(); }, 1200);
+      }
+
+      // Payment ripple on feed item
+      function feedRipple(el) {
+        el.classList.add('pay-ripple');
+        el.addEventListener('animationend', function() { el.classList.remove('pay-ripple'); }, { once: true });
+      }
+
+      // Live dot in topbar
+      function injectLiveDot() {
+        var pills = document.querySelector('.topbar-pills');
+        if (!pills || document.getElementById('live-dot')) return;
+        var dot = document.createElement('div');
+        dot.className = 'live-dot';
+        dot.id = 'live-dot';
+        dot.title = 'Live connection active';
+        pills.prepend(dot);
+      }
+
+      // Patch showPage for typing title
+      var _origShowPage = showPage;
+      showPage = function(id) {
+        _origShowPage(id);
+        var titleEl = document.getElementById('topbar-title');
+        if (titleEl) typeTitle(titleEl, pageTitles[id] || id);
+      };
+
+      // Patch loadWallets for counter animation
+      var _origLoadWallets = loadWallets;
+      loadWallets = async function() {
+        await _origLoadWallets();
+        ['bal-server','bal-orch','bal-buyer','mbal-server','mbal-orch','mbal-buyer'].forEach(function(id) {
+          var el = document.getElementById(id);
+          if (el && el.textContent && el.textContent !== '—') {
+            var txt = el.textContent;
+            el.textContent = '';
+            animateCounter(el, txt);
+          }
+        });
+      };
+
+      // Patch loadAgentPage for staggered entrance
+      var _origLoadAgentPage = loadAgentPage;
+      loadAgentPage = async function() {
+        await _origLoadAgentPage();
+        document.querySelectorAll('#agent-cards .ac').forEach(function(c, i) {
+          c.style.opacity = '0';
+          c.style.transform = 'translateY(16px)';
+          c.style.transition = 'none';
+          setTimeout(function() {
+            c.style.transition = 'opacity 0.3s ease, transform 0.3s ease, border-color 0.2s ease, box-shadow 0.2s ease';
+            c.style.opacity = '1';
+            c.style.transform = 'translateY(0)';
+          }, 60 + i * 80);
+        });
+      };
+
+      // Patch showResult for confetti + toast
+      var _origShowResult = showResult;
+      showResult = function(r) {
+        _origShowResult(r);
+        var panel = document.getElementById('result-panel');
+        if (panel) {
+          var rect = panel.getBoundingClientRect();
+          confettiBurst(rect.left + rect.width / 2, rect.top + 60);
+        }
+        showToast('Task complete! Results are ready.', 'success');
+      };
+
+      // Patch addFeed for ripple + toasts
+      var _origAddFeed = addFeed;
+      addFeed = function(ev) {
+        _origAddFeed(ev);
+        var feed = document.getElementById('feed');
+        var el = feed && feed.firstChild;
+        if (!el) return;
+        if (ev.type === 'payment' || ev.type === 'x402_payment') {
+          feedRipple(el);
+          showToast('Payment sent — ' + (ev.amount || '') + ' ' + (ev.currency || ''), 'payment', 2800);
+        }
+        if (ev.type === 'orchestrator_complete') showToast('Run complete — ' + ev.agentsUsed + ' agents, ' + ev.totalSpent + ' USDC', 'success');
+        if (ev.type === 'budget_limit') showToast('Budget limit hit', 'warning', 4000);
+        if (ev.type === 'error') showToast(String(ev.message || 'Error').substring(0,60), 'error', 4000);
+      };
+
+
+      // ── PRESET TEMPLATES ──────────────────────────────────────────────────
+      function usePreset(text) {
+        document.getElementById('task-input').value = text
+        document.getElementById('task-input').focus()
+        showToast('Template loaded', 'info', 1800)
+      }
+
+      // ── EXPORT RESULT AS MARKDOWN ─────────────────────────────────────────
+      function exportResult() {
+        var out = document.getElementById('result-out')
+        var chips = document.getElementById('result-chips')
+        if (!out || out.textContent === 'No run yet.') return
+        var md = '# FluxPay Run Result\n\n'
+        md += '**' + new Date().toLocaleString() + '**\n\n'
+        md += '---\n\n'
+        md += out.textContent
+        md += '\n\n---\n\n'
+        md += '> Generated by FluxPay — AI Agent Marketplace on Stellar\n'
+        var blob = new Blob([md], { type: 'text/markdown' })
+        var a = document.createElement('a')
+        a.href = URL.createObjectURL(blob)
+        a.download = 'fluxpay-result-' + Date.now() + '.md'
+        a.click()
+        URL.revokeObjectURL(a.href)
+        showToast('Result exported as Markdown', 'success', 2500)
+      }
+
+      // ── SHARE RUN LINK ────────────────────────────────────────────────────
+      function shareRun() {
+        var runId = window._lastRunId
+        if (!runId) { showToast('Run a task first to get a shareable link', 'warning'); return }
+        var url = window.location.origin + '/api/runs?id=' + runId
+        navigator.clipboard.writeText(url).then(function() {
+          showToast('Run link copied to clipboard', 'success', 2500)
+        }).catch(function() {
+          showToast('Copy failed — run ID: ' + runId, 'info', 4000)
+        })
+      }
+
+      // ── HISTORY PAGE ──────────────────────────────────────────────────────
+      async function loadHistoryPage() {
+        var list = document.getElementById('history-list')
+        var total = document.getElementById('history-total')
+        if (list) list.innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-muted);font-size:12px;">Loading...</div>'
+        try {
+          var res = await fetch('/api/runs?limit=50')
+          var data = await res.json()
+          var runs = data.runs || []
+          if (total) total.textContent = runs.length + ' Runs'
+          document.getElementById('history-cnt').textContent = runs.length
+          if (!runs.length) {
+            list.innerHTML = '<div class="empty-state" style="padding:40px 16px;"><div class="es-icon">&#x1F551;</div><p>No runs yet. Submit a task to see history here.</p></div>'
+            return
+          }
+          var html = runs.map(function(r) {
+            var statusColor = r.status === 'completed' ? 'var(--green)' : r.status === 'failed' ? 'var(--red)' : 'var(--amber)'
+            var statusIcon = r.status === 'completed' ? '&#x2705;' : r.status === 'failed' ? '&#x274C;' : '&#x23F3;'
+            var spent = r.summary ? r.summary.totalSpent : '—'
+            var protocol = r.summary ? (r.summary.paymentProtocol || '—') : '—'
+            var txCount = r.summary ? (r.summary.txCount || 0) : 0
+            var elapsed = r.summary ? (r.summary.elapsed || '—') : '—'
+            var time = r.createdAt ? new Date(r.createdAt).toLocaleString() : '—'
+            var proofs = (r.txProofs || []).map(function(p) {
+              return p.explorerUrl
+                ? '<a href="' + p.explorerUrl + '" target="_blank" rel="noopener noreferrer" class="fi-link" style="font-size:9px;">TX &#x2197;</a>'
+                : ''
+            }).join(' ')
+            return '<div style="display:flex;align-items:flex-start;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border);">' +
+              '<span style="font-size:16px;margin-top:2px;">' + statusIcon + '</span>' +
+              '<div style="flex:1;min-width:0;">' +
+                '<div style="font-size:12.5px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (r.task || 'Unknown task') + '</div>' +
+                '<div style="font-size:10px;color:var(--text-muted);margin-top:3px;">' + time + '</div>' +
+                '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">' +
+                  '<span class="chip" style="font-size:9.5px;padding:2px 8px;">Spent: <span class="v">' + spent + ' USDC</span></span>' +
+                  '<span class="chip" style="font-size:9.5px;padding:2px 8px;">Protocol: <span class="v">' + protocol + '</span></span>' +
+                  '<span class="chip" style="font-size:9.5px;padding:2px 8px;">TXs: <span class="v">' + txCount + '</span></span>' +
+                  '<span class="chip" style="font-size:9.5px;padding:2px 8px;">Time: <span class="v">' + elapsed + '</span></span>' +
+                  (proofs ? '<span style="display:flex;align-items:center;gap:4px;">' + proofs + '</span>' : '') +
+                '</div>' +
+              '</div>' +
+              '<span style="font-size:9px;font-weight:700;padding:3px 8px;border-radius:20px;background:rgba(0,0,0,0.2);color:' + statusColor + ';flex-shrink:0;">' + r.status.toUpperCase() + '</span>' +
+            '</div>'
+          }).join('')
+          list.innerHTML = html
+        } catch(e) {
+          if (list) list.innerHTML = '<div style="padding:24px;text-align:center;color:var(--red);font-size:12px;">Failed to load history.</div>'
+        }
+      }
+
+      injectLiveDot();
+      loadAgents()
+      loadWallets()
+      connectSSE()
+      setInterval(loadWallets, 15000)
+    </script>
+
+    <script>
+      // Splash screen logic
+      (function () {
+        const statuses = [
+          'Initializing AI agents...',
+          'Connecting to Stellar testnet...',
+          'Loading payment protocols...',
+          'Calibrating neural pathways...',
+          'System ready.'
+        ];
+        let i = 0;
+        const statusEl = document.getElementById('splash-status');
+        const iv = setInterval(() => {
+          i++;
+          if (statusEl && i < statuses.length) statusEl.textContent = statuses[i];
+          if (i >= statuses.length - 1) clearInterval(iv);
+        }, 700);
+
+        // Stars
+        const starsEl = document.getElementById('splash-stars');
+        if (starsEl) {
+          for (let s = 0; s < 80; s++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            const size = Math.random() * 2.5 + 0.5;
+            star.style.cssText =
+              'width:' + size + 'px;height:' + size + 'px;' +
+              'left:' + Math.random() * 100 + '%;top:' + Math.random() * 100 + '%;' +
+              '--d:' + (2 + Math.random() * 4) + 's;' +
+              '--delay:-' + Math.random() * 4 + 's;' +
+              '--op:' + (0.4 + Math.random() * 0.6);
+            starsEl.appendChild(star);
+          }
+        }
+
+        // Floating data particles
+        const pEl = document.getElementById('splash-particles');
+        const codes = ['0x4F2A','USDC','x402','AI','0xFF','PAY','TX','$0.01','neural','flux','agent'];
+        const colors = ['rgba(99,102,241,0.5)','rgba(168,85,247,0.45)','rgba(34,211,238,0.4)','rgba(129,140,248,0.55)'];
+        if (pEl) {
+          for (let p = 0; p < 18; p++) {
+            const pt = document.createElement('div');
+            pt.className = 'particle';
+            pt.textContent = codes[Math.floor(Math.random() * codes.length)];
+            pt.style.cssText =
+              'left:' + (5 + Math.random() * 90) + '%;' +
+              'color:' + colors[Math.floor(Math.random() * colors.length)] + ';' +
+              '--pd:' + (5 + Math.random() * 8) + 's;' +
+              '--pdelay:-' + Math.random() * 8 + 's;' +
+              '--dx:' + (Math.random() * 60 - 30) + 'px';
+            pEl.appendChild(pt);
+          }
+        }
+
+        // Dismiss after 4.2s → reveal main app
+        setTimeout(function () {
+          const splash = document.getElementById('ai-splash');
+          const app = document.getElementById('app-shell');
+          if (splash) splash.classList.add('fade-out');
+          setTimeout(function () {
+            if (splash) splash.remove();
+          }, 900);
+        }, 4200);
+      })();
+    </script>
+  </body>
+</html>
